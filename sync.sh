@@ -194,14 +194,24 @@ done
 
 splice_agents "$TARGET_ROOT/AGENTS.md" "$STAGE/workflow.md"
 
-# Install vendored copies last so overwriting a running sync.sh cannot truncate this process.
+# Bash reads a script as it runs, so never rewrite a vendored file in place: a
+# running sync.sh would continue at its old offset in the new content. Build each
+# file beside its destination and rename it over; bash keeps reading the old one.
 VENDOR_PATH="$TARGET_ROOT/$VENDOR_DIR"
 mkdir -p "$VENDOR_PATH"
+trap 'rm -rf "$STAGE"; rm -f "$VENDOR_PATH"/*.tmp.$$' EXIT
 for f in "${VENDOR_FILES[@]}"; do
-	cp "$STAGE/$f" "$VENDOR_PATH/$f"
+	dest="$VENDOR_PATH/$f"
+	tmp="$dest.tmp.$$"
+	# Start from the existing copy so the rename keeps its mode.
+	if [[ -f "$dest" ]]; then
+		cp -p "$dest" "$tmp"
+	fi
+	cp "$STAGE/$f" "$tmp"
 	case "$f" in
-		*.sh) chmod +x "$VENDOR_PATH/$f" ;;
+		*.sh) chmod +x "$tmp" ;;
 	esac
+	mv -f "$tmp" "$dest"
 done
 
 # Earlier versions vendored a second copy of the workflow.
