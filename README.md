@@ -74,6 +74,8 @@ curl -fsSL https://raw.githubusercontent.com/adestr/agents-makefile/main/sync.sh
 
 Then commit the refreshed `.agents-makefile/` files and `AGENTS.md`.
 
+If any file cannot be downloaded (for example, you are offline or `AGENTS_MAKEFILE_REF` does not exist), the script exits non-zero and leaves your repository unchanged.
+
 ## Legacy submodule installs
 
 Older setups added this repository as a git submodule and ran `make workflow` inside it. That still works when the checkout is a submodule (`make workflow` syncs the superproject and vendors into `.agents-makefile/`). New repos should use the curl flow above and can remove the submodule after a successful sync and commit.

@@ -83,16 +83,10 @@ fetch_to() {
 		&& curl -fsSL "$RAW_BASE/$rel" -o "$dest" 2>/dev/null; then
 		return 0
 	fi
-	# Offline / unpublished-ref fallback: reuse a previously vendored copy.
-	if [[ -f "$TARGET_ROOT/$VENDOR_DIR/$rel" ]]; then
-		info "⚠️  Could not download $rel; reusing $VENDOR_DIR/$rel"
-		cp "$TARGET_ROOT/$VENDOR_DIR/$rel" "$dest"
-		return 0
-	fi
 	if ! command -v curl >/dev/null 2>&1; then
-		die "curl is required to fetch $rel (no local or vendored copy available)"
+		die "curl is required to fetch $rel"
 	fi
-	die "failed to download $RAW_BASE/$rel"
+	die "failed to download $RAW_BASE/$rel; nothing was updated"
 }
 
 ensure_trailing_newline() {
