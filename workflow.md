@@ -83,7 +83,12 @@ baseline-tests-pass:
 	From the repository root, run every full test suite this repository already defines.
 	If `package.json` defines a `test` script, run `pnpm test`.
 	If a `*.sln` file exists, run `dotnet test`.
-	If the repository root has `pytest.ini`, a `[tool.pytest.ini_options]` table in `pyproject.toml`, a `[tool:pytest]` section in `setup.cfg`, a `[pytest]` section in `tox.ini`, a `conftest.py`, or a `tests/` directory containing a `test_*.py` file, run pytest. Run `uv run pytest` when `uv.lock` exists, `poetry run pytest` when `poetry.lock` exists, and `python -m pytest` otherwise.
+	Find Python test files with `git ls-files --cached --others --exclude-standard -- ':(glob)**/tests/**/test_*.py'`. Ignore any path with a `.venv`, `venv`, `node_modules`, `vendor`, or `site-packages` directory in it.
+	The package directory of a test file is the directory that holds its outermost `tests/` directory. For `agents/research/tests/test_x.py` it is `agents/research`.
+	If the repository root has `pytest.ini`, a `[tool.pytest.ini_options]` table in `pyproject.toml`, a `[tool:pytest]` section in `setup.cfg`, a `[pytest]` section in `tox.ini`, a `conftest.py`, or a `tests/` directory containing a `test_*.py` file, run pytest from the repository root.
+	Otherwise, if any Python test file was found, run pytest on `tests` once from each package directory.
+	Run `uv run pytest` when `uv.lock` exists, `poetry run pytest` when `poetry.lock` exists, and `python -m pytest` otherwise. Look for the lock file in the directory the command runs from and in each parent up to the repository root.
+	If `python -c "import pytest"`, with the same `uv run` or `poetry run` prefix, fails because there is no `pytest` module, use unittest in place of pytest. For each directory that holds a found test file, run `python -m unittest discover -s <directory>` from its package directory, with the same prefix. A run that reports `Ran 0 tests` is a failure. Do not install pytest.
 	If more than one applies, run each.
 	If none applies, say "no test command" and stop. Do not add a test runner, a `test` script, a solution file, or a pytest configuration.
 	Satisfied when: every command that applied exited 0, or "no test command" is stated.
