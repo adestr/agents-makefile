@@ -14,7 +14,7 @@ curl -fsSL https://raw.githubusercontent.com/adestr/agents-makefile/main/sync.sh
 
 That will:
 
-1. Create `.agents-makefile/` with `sync.sh`, `health-check.sh`, `health-check.ps1`, and `workflow.md`
+1. Create `.agents-makefile/` with `sync.sh`, `health-check.sh`, and `health-check.ps1`
 2. Insert or refresh the workflow block in `AGENTS.md` between the Evenlode markers
 
 Commit those files. After the first sync, prefer the vendored script so you do not need to remember the curl URL:
@@ -73,6 +73,8 @@ curl -fsSL https://raw.githubusercontent.com/adestr/agents-makefile/main/sync.sh
 ```
 
 Then commit the refreshed `.agents-makefile/` files and `AGENTS.md`.
+
+The workflow text is kept only in `AGENTS.md`. A sync removes the `.agents-makefile/workflow.md` copy that earlier versions created. An older vendored `sync.sh` may stop with a shell error, or keep the copy, on the run that updates it; run it a second time to finish.
 
 If any file cannot be downloaded (for example, you are offline or `AGENTS_MAKEFILE_REF` does not exist), the script exits non-zero and leaves your repository unchanged.
 

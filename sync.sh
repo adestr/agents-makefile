@@ -23,7 +23,7 @@ RAW_BASE="https://raw.githubusercontent.com/${SOURCE_REPO}/${REF}"
 MARKER_OPEN='<!-- [begin] Evenlode Agentic Workflow [begin] -->'
 MARKER_CLOSE='<!-- [-end-] Evenlode Agentic Workflow [-end-] -->'
 
-VENDOR_FILES=(sync.sh health-check.sh health-check.ps1 workflow.md)
+VENDOR_FILES=(sync.sh health-check.sh health-check.ps1)
 
 die() { printf '❌ %s\n' "$1" >&2; exit 1; }
 info() { printf '%s\n' "$1"; }
@@ -188,7 +188,7 @@ fi
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
-for f in "${VENDOR_FILES[@]}"; do
+for f in "${VENDOR_FILES[@]}" workflow.md; do
 	fetch_to "$f" "$STAGE/$f"
 done
 
@@ -204,8 +204,11 @@ for f in "${VENDOR_FILES[@]}"; do
 	esac
 done
 
+# Earlier versions vendored a second copy of the workflow.
+rm -f "$VENDOR_PATH/workflow.md"
+
 info "✅ Workflow synced successfully."
 info "   Vendored: $VENDOR_DIR/{${VENDOR_FILES[*]}}"
 info "   Updated:  AGENTS.md"
-info "   Commit these files in the target repository."
+info "   Commit these changes in the target repository."
 info "   Later updates: $VENDOR_DIR/sync.sh"
