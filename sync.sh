@@ -117,6 +117,8 @@ splice_agents() {
 	if [[ "$open_count" -ne "$close_count" ]] || [[ "$open_count" -gt 1 ]]; then
 		info "⚠️  Malformed markers detected — repairing..."
 		tmp=$(mktemp)
+		# mktemp files are mode 600; copy first so mv keeps the original mode.
+		cp -p "$agents_file" "$tmp"
 		grep -F -v -x -e "$MARKER_OPEN" -e "$MARKER_CLOSE" "$agents_file" >"$tmp" || true
 		ensure_trailing_newline "$tmp"
 		printf '%s\n' "$MARKER_OPEN" "$MARKER_CLOSE" >>"$tmp"
@@ -129,6 +131,7 @@ splice_agents() {
 
 	info "✏️  Updating workflow block..."
 	tmp=$(mktemp)
+	cp -p "$agents_file" "$tmp"
 	awk -v open="$MARKER_OPEN" -v endmarker="$MARKER_CLOSE" -v wf="$workflow_file" '
 		BEGIN { inblock = 0 }
 		{
