@@ -115,7 +115,7 @@ main-tests-green:
 stalled-prs-checked:
 	If `main-tests-green` named a regression issue, say "regression is the ticket" and stop.
 	List open pull requests into `main` that have auto-merge enabled, with `gh pr list --author @me --base main --state open --json number,title,headRefName,autoMergeRequest,mergeable,statusCheckRollup,reviewDecision`. Ignore entries whose `autoMergeRequest` is null.
-	A listed pull request is stalled when a check has concluded `FAILURE`, `ERROR`, `CANCELLED`, or `TIMED_OUT`, when `mergeable` is `CONFLICTING`, or when its timeline (`gh api repos/{owner}/{repo}/issues/<number>/timeline`) shows a bot review submitted after the last `auto_merge_enabled` event.
+	A listed pull request is stalled when a check has concluded `FAILURE`, `ERROR`, `CANCELLED`, or `TIMED_OUT`, when `mergeable` is `CONFLICTING`, or when its timeline (`gh api repos/{owner}/{repo}/issues/<number>/timeline`) shows a bot review submitted after the last `auto_merge_enabled`, `auto_squash_enabled`, or `auto_rebase_enabled` event (GitHub names the event after the merge method).
 	Name each listed pull request whose only wait is `reviewDecision` `REVIEW_REQUIRED`, so the human can approve it. Those are not stalled.
 	If any pull request is stalled, the oldest one is the ticket. Run `gh pr merge <number> --disable-auto` on its own, so no fix merges before it is approved. Tell the human that this pull request is the ticket for this run, in place of the request that started the run.
 	Satisfied when: "regression is the ticket" is stated, or "no stalled pull requests" is stated, or the stalled pull request has auto-merge disabled, is the ticket, and the human has been told that.
