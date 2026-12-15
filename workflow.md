@@ -97,8 +97,8 @@ main-tests-green:
 	Resolve the tip SHA of remote `main` with `gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" /repos/{owner}/{repo}/commits/main --jq .sha`.
 	`{owner}` and `{repo}` are the repository of the current directory.
 	List the pull requests that introduced that commit with `gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2026-03-10" /repos/{owner}/{repo}/commits/{sha}/pulls`.
-	From that list, select the pull request whose base is `main` and whose `merge_commit_sha` equals `{sha}`.
-	If there is such a pull request, read its checks with `gh pr view <number> --json statusCheckRollup`.
+	For each pull request in that list whose base is `main`, run `gh pr view <number> --json mergeCommit,statusCheckRollup`.
+	Select the pull request whose `mergeCommit.oid` equals `{sha}`, and take its checks from the same output.
 	`state` is `success` when `statusCheckRollup` is non-empty and every entry has concluded `SUCCESS`, `NEUTRAL`, or `SKIPPED`, or (for a StatusContext) reports `SUCCESS`.
 	`state` is `failure` when any entry has concluded `FAILURE`, `CANCELLED`, `TIMED_OUT`, `ACTION_REQUIRED`, or `STARTUP_FAILURE`, or (for a StatusContext) reports `ERROR` or `FAILURE`.
 	`state` is `pending` when there is no such pull request, when `statusCheckRollup` is empty or null, when any entry has not concluded, or (for a StatusContext) reports `PENDING` or `EXPECTED`.
