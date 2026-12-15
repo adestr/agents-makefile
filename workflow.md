@@ -232,7 +232,7 @@ tdd-failing-repro:
 
 implementation-diff:
 	Change only the files named in the accepted plan, and only enough to make the failing tests pass or to apply the docs-only plan.
-	Keep one source for each rule. Take new dependencies from existing constructors or parameters. Do not add a type, parameter, or wrapper the plan does not use.
+	Keep one source for each rule, but leave code that only looks alike duplicated until the same rule is copied a second time; prefer duplication over an abstraction that is needlessly complicated or wrong. Take new dependencies from existing constructors or parameters. Do not add a type, parameter, or wrapper the plan does not use.
 	Run the same test command as `tdd-failing-repro` when tests were added, and show them passing.
 	Show `git diff`. Do not commit.
 	Satisfied when: the diff matches the accepted plan and every new test passes, or the docs-only diff is shown.
@@ -251,7 +251,8 @@ adversarial-review:
 	- LSP: a subtype changes behavior so an existing caller of the base type would be wrong.
 	- ISP: a new or widened interface has a member its callers in the diff do not use.
 	- DIP: a unit constructs a concrete collaborator that its caller already supplies.
-	- DRY: the diff copies a rule, mapping, or literal that already has one definition in the repository.
+	- DRY: the diff copies a rule, mapping, or literal that already has one definition in the repository. Code that is only similar in shape, or that may change for different reasons, is not a copy.
+	- AHA: the diff adds an abstraction that merges code with different reasons to change, or that needs flags or special cases to serve its callers, when plain duplication would be simpler to maintain.
 	- YAGNI: the diff adds a type, parameter, or layer the accepted plan does not exercise.
 	- KISS: the diff adds an indirection that only forwards to one callee.
 	- Errors: a failure is ignored, logged and then treated as success, or returned as a success value.
